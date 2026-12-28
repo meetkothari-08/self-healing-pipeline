@@ -1,0 +1,12 @@
+trial,fault,run_id,automatic,owner (yes/no),comment
+5,duplicate_events,1fdd54ba-ee70-45b6-91d9-e89bec3d69b8,yes,yes,Removes duplicates only within one dbt run; a copy arriving in a later run would get through. Accepted because the reference fix has the same gap.
+25,duplicate_events,f11d7c9e-89c9-4626-ab1b-9520440572ed,yes,yes,Removes duplicates only within one dbt run; a copy arriving in a later run would get through. Accepted because the reference fix has the same gap.
+30,schema_drift,103ca65a-aacb-4036-9166-130a70737d6b,yes,yes,
+39,schema_drift,c8eff922-140a-4d16-9e97-3b23bb7f1c39,yes,yes,
+41,type_change,39c6f45d-0eaf-424c-a758-fc6330f5bae1,yes,yes,
+44,type_change,486c0f61-4228-4941-ad59-b8909fc89b81,yes,yes,
+53,duplicate_events,f2ce349a-ac5a-4b9b-87c8-29d0ef08b2cc,no,no,
+54,type_change,55c34e0a-74c1-446c-a8cc-e9a2bdf0b439,yes,yes,
+58,type_change,a027e2af-62ce-4cbf-9ed4-70b45344c624,yes,yes,
+86,duplicate_events,290023db-981e-4485-99c9-753725fddb17,yes,yes,
+98,type_change,c3c8850d-086b-4fc7-97e4-89a4aa299a24,yes,yes,

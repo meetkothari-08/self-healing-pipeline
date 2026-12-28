@@ -1,7 +1,7 @@
 # The main benchmark. Run with SETTINGS_PROFILE=eval and PRODUCER_MODE=replay.
 campaign_id: core_100_v1
 seed: 42
-max_total_cost_usd: 15
+max_total_cost_usd: 1
 trials:
   - fault: schema_drift
     count: 14

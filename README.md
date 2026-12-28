@@ -8,18 +8,34 @@ To find out whether this works, a chaos harness breaks the pipeline on purpose a
 
 ## Results
 
-**The agent has not been benchmarked yet**, so there are no accuracy, cost or time numbers here. They will come from `eval/results/` once the 100-trial campaign has run.
-
-What has been measured is detection, without the agent, in a 10-trial dry run on 2026-12-27 ([full report](eval/results/detection_dry_run_v1/summary.md)):
+100 trials on 2026-12-28 with Claude Haiku 5.5: 84 injected faults of six types and 16 control trials without a fault, on replayed Wikipedia events ([full report](eval/results/core_100_v1/summary.md)).
 
 | | Result |
 |---|---|
-| Faults detected | 9 of 9 (95% CI 70% to 100%) |
-| False alarms in control trials | 0 of 1 |
-| Time to detect | median 105 s, with the short benchmark schedule |
-| Root cause found by the rule-based runbook | 9 of 9 |
+| Faults detected | 84 of 84 (95% CI 96% to 100%) |
+| False alarms in control trials | 0 of 16 (95% CI 0% to 19%) |
+| Root cause correct | 84 of 84 (95% CI 96% to 100%) |
+| Fixes accepted by the automatic checks | 51 of 56 (91%, 95% CI 81% to 96%) |
+| Time to detect | median 104 s, with the short benchmark schedule |
+| Detection to diagnosis | median 39 s |
+| Detection to tested fix | median 50 s |
+| LLM cost per incident | median $0.0059 |
 
-The rule-based runbook solved all nine. With these six fault types, the agent can match simple rules on diagnosis but hardly beat them. What it could add is a tested fix, and answers for cases no rule covers. Neither has been measured yet. The dry run used an in-memory stand-in for Redpanda, so it doesn't prove that the Docker setup works.
+| Approach | Root cause correct |
+|---|---|
+| Agent with tools | 84 of 84 |
+| Rule-based runbook | 79 of 84 |
+| Same LLM without tools | 38 of 84 |
+
+**Rules come close.** The runbook missed five type changes where the only failure so far was a dbt model error, which looks like a bad deploy. The agent checked the data and the latest commit, and got them right. A lead of five trials is too small to call significant (exact McNemar test, p = 0.06). The agent's clearer advantage is a tested fix.
+
+**What the agent gets wrong.** All five rejected fixes were for duplicate events, where 9 of 14 were accepted. The sandbox stopped every one of them:
+
+- Three removed the duplicates one model too late, so the uniqueness test on staging still failed.
+- One only added a comment. The agent argued that removing duplicates would break the row count comparison with raw, which it doesn't.
+- One used a query so slow that the sandbox timed out.
+
+I reviewed a random 20% sample of the fixes and agreed with the automatic verdict on all 11. Two of the accepted duplicate fixes only work within one dbt run, so a copy that arrives in a later run would get through. The sandbox does not test for that.
 
 ## Quickstart
 
