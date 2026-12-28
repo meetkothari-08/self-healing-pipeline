@@ -1,0 +1,8 @@
+# One schema drift, for the demo recording. `make demo-pr` runs it with real GitHub PRs.
+campaign_id: demo_pr
+seed: 1
+max_total_cost_usd: 1
+trials:
+  - fault: schema_drift
+    count: 1
+    params_choices: [{field: user, new_name: username, rate: 1.0}]

@@ -1,0 +1,41 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5434"
+      POSTGRES_DB: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {python-version: "3.12", enable-cache: true}
+      - run: uv sync --frozen --all-groups
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - name: Start a database with the project's schemas and roles
+        run: |
+          uv run python -m healer init-env
+          docker compose --profile test up -d --wait postgres-test
+      - name: dbt parse and compile
+        run: |
+          export DBT_ENV_SECRET_WRITER_PASSWORD="$(grep '^PIPELINE_WRITER_PASSWORD=' .env | cut -d= -f2)"
+          uv run dbt parse --project-dir dbt --profiles-dir dbt
+          uv run dbt compile --project-dir dbt --profiles-dir dbt
+      - name: Integration tests
+        if: github.event_name == 'workflow_dispatch'
+        run: uv run pytest -m integration
+      - name: Validate the compose file
+        run: >
+          docker compose --profile core --profile orchestration --profile light --profile agent
+          --profile ui --profile console --profile tools --profile test config --quiet

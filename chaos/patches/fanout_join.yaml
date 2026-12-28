@@ -1,0 +1,4 @@
+commit_message: Match regional wikis by language in the enrichment join
+affected_model: int_edits_enriched
+expected_failing_checks: [dbt_test_failure]
+reference_fix: Join dim_wiki on wiki again. Several wikis share a language, so rows multiply.

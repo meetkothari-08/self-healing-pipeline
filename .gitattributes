@@ -1,0 +1,2 @@
+# Shell and SQL files run inside Linux containers, where CRLF breaks them.
+* text=auto eol=lf

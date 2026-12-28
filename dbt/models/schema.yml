@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: stg_recentchange
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: event_ts
+        data_tests: [not_null]
+      - name: wiki
+        data_tests: [not_null]
+      - name: type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [edit, new, log, categorize, external]
+  - name: int_edits_enriched
+    columns:
+      - name: event_id
+        data_tests: [unique]
+      - name: wiki
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_wiki'), field: wiki}
+              config: {severity: warn}   # hundreds of small wikis are not in the seed
+  - name: dim_wiki
+    columns:
+      - name: wiki
+        data_tests: [not_null, unique]
+  - name: fct_edits_5min
+    columns:
+      - name: bucket_start
+        data_tests: [not_null]
+      - name: wiki
+        data_tests: [not_null]
+  - name: fct_edits_hourly
+    columns:
+      - name: hour_start
+        data_tests: [not_null]
+      - name: wiki
+        data_tests: [not_null]

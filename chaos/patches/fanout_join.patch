@@ -1,0 +1,11 @@
+--- a/dbt/models/intermediate/int_edits_enriched.sql
++++ b/dbt/models/intermediate/int_edits_enriched.sql
+@@ -17,7 +17,7 @@
+     s.len_new - coalesce(s.len_old, 0) as bytes_changed
+ from {{ ref('stg_recentchange') }} as s
+ left join {{ ref('dim_wiki') }} as d
+-    on s.wiki = d.wiki
++    on left(s.wiki, 2) = d.language
+ {% if is_incremental() %}
+ where s.raw_id > (select coalesce(max(raw_id), 0) from {{ this }})
+ {% endif %}

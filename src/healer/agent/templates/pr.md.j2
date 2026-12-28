@@ -1,0 +1,33 @@
+## What happened
+{{ d.summary }}
+
+Incidents: {% for i in d_incidents %}#{{ i.id }} `{{ i.check_name }}` on `{{ i.object_ref }}`{{ ", " if not loop.last }}{% endfor %}
+
+## Root cause (confidence: {{ "%.0f%%" % (d.confidence * 100) }})
+`{{ d.root_cause.value }}` in {% for o in d.affected_objects %}`{{ o }}`{{ ", " if not loop.last }}{% endfor %}
+
+## Evidence
+{% for e in d.evidence -%}
+- {{ e.finding }} (`{{ e.tool }}`)
+{% endfor %}
+## The fix
+{{ proposal.explanation }}
+
+## Verification
+The patched project was built in a sandbox schema on two windows of real data.
+
+| Window | Events in raw | Events in staging | dbt results |
+|---|---|---|---|
+{% for name, w in sandbox.details.items() -%}
+| {{ name }} | {{ w.raw.events }} | {{ w.built.events }} | {% for k, v in w.dbt.items() %}{{ v }} {{ k }}{{ ", " if not loop.last }}{% endfor %} |
+{% endfor %}
+## Blast radius
+{% for b in d.blast_radius -%}
+- `{{ b }}`
+{% else -%}
+None found.
+{% endfor %}
+## Rollback
+{{ proposal.rollback }}
+
+_Proposed by the diagnosis agent. Requires human review. Agent run: {{ run_id }}_

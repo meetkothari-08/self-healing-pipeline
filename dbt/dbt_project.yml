@@ -1,0 +1,16 @@
+name: healer
+version: "1.0"
+profile: healer
+flags:
+  send_anonymous_usage_stats: false
+vars:
+  # Set only by sandbox runs, to build from one time window of raw.
+  window_start: null
+  window_end: null
+models:
+  healer:
+    staging: {+materialized: incremental, +incremental_strategy: append}
+    intermediate: {+materialized: incremental, +incremental_strategy: append}
+    marts: {+materialized: incremental, +incremental_strategy: delete+insert}
+seeds:
+  healer: {+quote_columns: false}

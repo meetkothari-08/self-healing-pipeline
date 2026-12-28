@@ -1,0 +1,10 @@
+--- a/dbt/models/staging/stg_recentchange.sql
++++ b/dbt/models/staging/stg_recentchange.sql
+@@ -6,7 +6,6 @@
+     payload->'meta'->>'id' as event_id,
+     event_dt,
+     to_timestamp((payload->>'timestamp')::bigint) as event_ts,
+-    payload->>'wiki' as wiki,
+     payload->>'type' as type,
+     (payload->>'namespace')::int as namespace,
+     payload->>'title' as title,

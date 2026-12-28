@@ -1,0 +1,53 @@
+[project]
+name = "healer"
+version = "0.1.0"
+description = "Self-healing streaming data pipeline with a benchmarked diagnosis agent"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.60",
+    "confluent-kafka>=2.6",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "langgraph>=0.4",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "sqlglot>=26",
+    "typer>=0.15",
+]
+
+[project.scripts]
+healer = "healer.cli:app"
+
+[dependency-groups]
+dbt = ["dbt-core>=1.10", "dbt-postgres>=1.9"]
+ui = ["streamlit>=1.44", "plotly>=6"]
+dev = ["pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/healer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "dashboard", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-m 'not integration'"
+markers = ["integration: needs a real Postgres (make test-int)"]
+
+[tool.uv]
+# Use the Python installed on the machine. Windows Smart App Control blocks parts of the
+# standalone builds uv would otherwise download, because they aren't signed.
+python-preference = "system"

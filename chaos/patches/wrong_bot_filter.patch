@@ -1,0 +1,11 @@
+--- a/dbt/models/marts/fct_edits_5min.sql
++++ b/dbt/models/marts/fct_edits_5min.sql
+@@ -5,7 +5,7 @@
+     wiki,
+     type,
+     count(*) as events,
+-    count(*) filter (where not is_bot) as human_events,
++    count(*) filter (where is_bot) as human_events,
+     sum(bytes_changed) as bytes_changed
+ from {{ ref('int_edits_enriched') }}
+ {% if is_incremental() %}

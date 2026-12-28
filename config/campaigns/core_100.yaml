@@ -1,0 +1,26 @@
+# The main benchmark. Run with SETTINGS_PROFILE=eval and PRODUCER_MODE=replay.
+campaign_id: core_100_v1
+seed: 42
+max_total_cost_usd: 15
+trials:
+  - fault: schema_drift
+    count: 14
+    params_choices:
+      - {field: user, new_name: username, rate: 1.0}
+      - {field: title, new_name: page_title, rate: 1.0}
+  - fault: type_change
+    count: 14
+    params_choices: [{field: timestamp, to: iso_string, rate: 1.0}]
+  - fault: null_spike
+    count: 14
+    params_choices: [{field: title, rate: 0.3}, {field: server_name, rate: 0.5}]
+  - fault: duplicate_events
+    count: 14
+    params_choices: [{rate: 0.2}]
+  - fault: volume_drop
+    count: 14
+  - fault: code_regression
+    count: 14
+    params_choices: [{patch: fanout_join}, {patch: wrong_bot_filter}, {patch: bad_cast}, {patch: dropped_column}]
+  - fault: none
+    count: 16

@@ -1,0 +1,33 @@
+# Agent run {{ run_id }}
+
+**Status:** {{ status }}{% if error %} ({{ error }}){% endif %}
+**Action:** {{ action or "none" }}
+**Incidents:** {{ incident_ids | join(", ") }}
+**Cost:** ${{ "%.4f" % budget.cost_usd }}, {{ budget.tool_calls }} tool calls, {{ budget.tokens_in }} tokens in, {{ budget.tokens_out }} out
+{% if d %}
+## Diagnosis: {{ d.root_cause.value }} ({{ "%.0f%%" % (d.confidence * 100) }})
+{{ d.summary }}
+
+Affected: {{ d.affected_objects | join(", ") }}
+
+### Evidence
+{% for e in d.evidence -%}
+- {{ e.finding }} (`{{ e.tool }}`: {{ e.args_summary }})
+{% endfor %}
+{%- if d.runbook_steps and action != "code_fix" %}
+### Runbook
+{% for step in d.runbook_steps -%}
+{{ loop.index }}. {{ step }}
+{% endfor %}
+{%- endif %}
+{%- endif %}
+{%- if sandbox %}
+## Sandbox: {{ "passed" if sandbox.passed else "failed" }}
+{{ sandbox.reason }}
+{% endif %}
+{%- if diff %}
+## Patch
+```diff
+{{ diff }}
+```
+{% endif %}

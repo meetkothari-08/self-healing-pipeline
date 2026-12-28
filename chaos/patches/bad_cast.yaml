@@ -1,0 +1,4 @@
+commit_message: Tighten column types in staging
+affected_model: stg_recentchange
+expected_failing_checks: [dbt_model_error]
+reference_fix: Cast namespace to int. It holds numbers such as 0, 3 and 14.

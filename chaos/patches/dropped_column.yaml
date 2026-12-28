@@ -1,0 +1,4 @@
+commit_message: Remove unused columns from staging
+affected_model: stg_recentchange
+expected_failing_checks: [dbt_model_error]
+reference_fix: Select wiki in staging again. int_edits_enriched and the marts need it.

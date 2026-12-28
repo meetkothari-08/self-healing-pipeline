@@ -1,0 +1,4 @@
+commit_message: Simplify the human edits filter
+affected_model: fct_edits_5min
+expected_failing_checks: [distribution_bot_share]
+reference_fix: Count human_events with "where not is_bot".

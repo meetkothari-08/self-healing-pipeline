@@ -1,0 +1,20 @@
+# What a healthy recentchange event looks like, measured on 302,871 recorded events
+# (2026-12-25). `required` keys were in every event, except `user`, which Wikimedia
+# leaves out when a user name is hidden (2 events).
+required:
+  meta: object
+  type: string
+  namespace: number
+  title: string
+  timestamp: number
+  user: string
+  bot: boolean
+  server_name: string
+  wiki: string
+
+# Known keys that only some event types have. Anything else counts as unexpected.
+optional: [$schema, title_url, comment, parsedcomment, server_url, server_script_path, id,
+           notify_url, minor, patrolled, length, revision, log_id, log_type, log_action,
+           log_params, log_action_comment, _replay]
+
+event_types: [edit, new, log, categorize, external]

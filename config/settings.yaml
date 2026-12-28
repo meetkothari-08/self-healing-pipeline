@@ -1,0 +1,93 @@
+# Tunable behaviour lives here; secrets and host names live in .env.
+# SETTINGS_PROFILE (.env) picks a block under `profiles`, which overrides the defaults.
+source:
+  url: https://stream.wikimedia.org/v2/stream/recentchange
+  read_timeout_s: 30        # no bytes for this long = treat the connection as dead
+  backoff_base_s: 1
+  backoff_max_s: 60
+
+kafka:
+  topic: wiki.recentchange.raw
+  dlq_topic: wiki.recentchange.dlq
+  partitions: 3
+  retention_hours: 24
+  consumer_group: pipeline-loader
+  session_timeout_s: 10     # after a crash, a restarted consumer waits this long for its partitions
+
+producer:
+  metrics_interval_s: 30
+  fault_refresh_s: 5        # how often active chaos injections are re-read
+
+recording:
+  dir: data/recordings
+  flush_interval_s: 10      # at most this much is lost if the process is killed
+
+replay:
+  max_gap_s: 5              # longer silences between recorded events are shortened to this
+
+consumer:
+  batch_seconds: 30
+  batch_max_rows: 2000
+
+heartbeat:
+  interval_s: 10
+
+schedule:
+  dbt_min: 10
+  checks_min: 5
+
+checks:
+  volume_band: {window_min: 5, history_windows: 12, min_history: 6, low_ratio: 0.4, high_ratio: 3.0, severity: high}
+  freshness: {max_min: 5, severity: high}
+  schema_contract: {presence_min: 0.99, new_key_min_presence: 0.05, severity: high}
+  null_rate: {fields: [title, wiki, user_name, server_name], floor: 0.02, multiplier: 3, severity: medium}
+  distribution_bot_share: {max_pp_change: 15, severity: medium}
+  type_mix: {max_pp_change: 20, severity: low}
+  dbt_model_error: {severity: high}
+  dbt_test_failure: {severity: medium}
+
+incidents:
+  auto_resolve_after_passes: 3
+  correlation_window_min: 5
+
+agent:
+  provider: anthropic
+  model: claude-haiku-5-5          # small model for campaigns
+  compare_model: claude-opus-5-6   # stronger model for comparison runs
+  effort: medium
+  poll_s: 10
+  settle_s: 60
+  max_tool_calls: 15
+  max_tokens: 60000                # tokens processed fresh: uncached input + output
+  max_cost_usd: 0.25
+  max_wall_s: 300
+  max_patch_attempts: 2
+  escalate_below_confidence: 0.5
+  # USD per million tokens. Check against the provider's price page before a campaign.
+  prices_per_mtok:
+    claude-haiku-5-5: {input: 0.10, output: 0.50}
+    claude-opus-5-6: {input: 4.00, output: 20.00}
+  cache_read_multiplier: 0.1       # cached input is billed at this share of the input price
+  cache_write_multiplier: 1.25
+
+sandbox:
+  window_before_min: 30            # faulty window starts this long before the incident opened
+  clean_from_min: 40               # clean window, in minutes before the incident opened
+  clean_to_min: 10
+  min_rows: 100                    # refuse to call a fix verified on less data than this
+  min_row_retention: 0.99          # a fix may not pass by dropping rows
+
+retention:
+  raw_days: 7
+  sandbox_hours: 6
+
+profiles:
+  live: {}
+  # Shorter windows and schedules, so a benchmark trial takes minutes instead of an hour.
+  eval:
+    consumer: {batch_seconds: 10}
+    schedule: {dbt_min: 3, checks_min: 1}
+    checks:
+      volume_band: {window_min: 2}
+      freshness: {max_min: 2}
+    agent: {poll_s: 3, settle_s: 20}
