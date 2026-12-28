@@ -30,3 +30,9 @@ def test_init_env_fills_passwords_and_never_overwrites(tmp_path, monkeypatch):
     assert len(set(passwords)) == 5 and all(len(p) >= 32 for p in passwords)
     init_env()
     assert Path(".env").read_text() == first
+
+
+def test_empty_values_have_no_comment_on_their_line():
+    """Docker Compose would read `KEY=   # comment` as the value "# comment"."""
+    template = Path(".env.example").read_text(encoding="utf-8")
+    assert re.findall(r"^\w+=[ \t]+#.*$", template, re.MULTILINE) == []

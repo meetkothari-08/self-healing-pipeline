@@ -1,5 +1,5 @@
 # On Windows: winget install ezwinports.make
-.PHONY: setup up-core up up-light agent down reset logs deploy test test-int lint record \
+.PHONY: setup build up-core up up-light agent down reset logs deploy test test-int lint record \
         recordings replay dbt checks campaign eval dashboard demo-pr
 HOURS ?= 3
 SPEED ?= 5
@@ -13,18 +13,22 @@ setup:        ## install dependencies and create .env
 	uv sync --all-groups
 	uv run python -m healer init-env
 
-up-core:      ## Redpanda, Postgres, producer, consumer
-	$(COMPOSE) up -d --build
-up:           ## pipeline, Airflow (localhost:8081) and dashboard (localhost:8501)
+build:        ## the image shared by all our own services
+	$(COMPOSE) build workspace-init
+
+up-core: build ## Redpanda, Postgres, producer, consumer
+	$(COMPOSE) up -d
+up: build      ## pipeline, Airflow (localhost:8081) and dashboard (localhost:8501)
 	$(ALL) stop scheduler
-	$(COMPOSE) --profile orchestration --profile ui up -d --build
-up-light:     ## the same with a small scheduler instead of Airflow, for 8 GB laptops
+	$(COMPOSE) --profile orchestration build airflow
+	$(COMPOSE) --profile orchestration --profile ui up -d
+up-light: build ## the same with a small scheduler instead of Airflow, for 8 GB laptops
 	$(ALL) stop airflow
-	$(COMPOSE) --profile light --profile ui up -d --build
-agent:        ## let the agent work on open incidents. Costs money
-	$(COMPOSE) --profile agent up -d --build
-dashboard:
-	$(COMPOSE) --profile ui up -d --build
+	$(COMPOSE) --profile light --profile ui up -d
+agent: build   ## let the agent work on open incidents. Costs money
+	$(COMPOSE) --profile agent up -d
+dashboard: build
+	$(COMPOSE) --profile ui up -d
 down:         ## stop everything, keep the data
 	$(ALL) down
 reset:        ## stop everything and DELETE the database, the topics and the workspace
@@ -40,8 +44,8 @@ recordings:   ## list saved recordings
 	uv run python -m healer recordings
 replay: export PRODUCER_MODE = replay
 replay: export REPLAY_SPEED = $(SPEED)
-replay:       ## feed recorded events instead of live ones
-	$(COMPOSE) up -d --build
+replay: build  ## feed recorded events instead of live ones
+	$(COMPOSE) up -d
 dbt:
 	$(TOOL) dbt-build
 checks:
@@ -53,15 +57,15 @@ campaign demo-pr: export REPLAY_SPEED = 1
 campaign demo-pr: export SETTINGS_PROFILE = eval
 campaign: export PR_MODE = local
 demo-pr: export PR_MODE = github
-campaign:     ## run the benchmark. Costs money and replaces the rows in raw
+campaign: build ## run the benchmark. Costs money and replaces the rows in raw
 	$(ALL) stop airflow
-	$(COMPOSE) --profile light --profile agent --profile ui up -d --build
+	$(COMPOSE) --profile light --profile agent --profile ui up -d
 	$(TOOL) campaign --config $(CONFIG)
 eval:         ## score a finished campaign and write eval/results/
 	$(TOOL) evaluate $(CAMPAIGN)
-demo-pr:      ## one schema drift that ends in a real GitHub pull request
+demo-pr: build ## one schema drift that ends in a real GitHub pull request
 	$(ALL) stop airflow
-	$(COMPOSE) --profile light --profile agent --profile ui up -d --build
+	$(COMPOSE) --profile light --profile agent --profile ui up -d
 	$(TOOL) campaign --config config/campaigns/demo_pr.yaml
 
 test:

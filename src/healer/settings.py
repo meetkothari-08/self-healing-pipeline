@@ -13,13 +13,13 @@ class Env(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     wiki_user_agent: str = ""
-    postgres_host: str = "localhost"
+    postgres_host: str = "127.0.0.1"
     postgres_port: int = 5433
     postgres_db: str = "pipeline"
     pipeline_writer_password: SecretStr = SecretStr("")
     agent_ro_password: SecretStr = SecretStr("")
     agent_sandbox_password: SecretStr = SecretStr("")
-    kafka_bootstrap: str = "localhost:19092"
+    kafka_bootstrap: str = "127.0.0.1:19092"
     producer_mode: Literal["live", "record", "replay"] = "live"
     replay_speed: float = 1
     replay_path: Path = Path("data/recordings")

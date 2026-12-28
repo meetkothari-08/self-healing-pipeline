@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-os.environ["POSTGRES_HOST"] = os.environ.get("TEST_POSTGRES_HOST", "localhost")
+os.environ["POSTGRES_HOST"] = os.environ.get("TEST_POSTGRES_HOST", "127.0.0.1")
 os.environ["POSTGRES_PORT"] = os.environ.get("TEST_POSTGRES_PORT", "5434")
 
 from healer.settings import get_env  # noqa: E402  (must read the variables set above)
