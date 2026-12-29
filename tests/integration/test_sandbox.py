@@ -1,4 +1,4 @@
-"""The spec's reference fixes must pass the sandbox, and tempting shortcuts must not."""
+"""Correct fixes must pass the sandbox, and tempting shortcuts must not."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4

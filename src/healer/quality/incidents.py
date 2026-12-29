@@ -150,7 +150,7 @@ def _resolve_if_recovered(conn: psycopg.Connection, result: CheckResult, passes:
 def _link_related(conn: psycopg.Connection, window_min: float) -> None:
     """Link open incidents that started close together.
 
-    The spec also asks for a shared upstream source. Every table here comes from
+    A shared upstream source is not checked. Every table here comes from
     raw.recentchange, so that is always true and time is what tells incidents apart.
     """
     conn.execute(

@@ -8,6 +8,6 @@
 
 **Consequences.**
 - Real data in all its messiness, and trials don't influence each other.
-- Replay runs at normal speed. The spec suggested 5x, but the checks wait on clock time, so more speed only means more rows, not shorter trials.
+- Replay runs at normal speed. The checks wait on clock time, so more speed only means more rows, not shorter trials.
 - Replayed events get new ids. Otherwise a recording that is played twice would look like the duplicate fault.
 - **Not covered:** real network problems, traffic peaks outside the recording, and new kinds of events.

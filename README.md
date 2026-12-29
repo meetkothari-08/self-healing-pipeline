@@ -23,7 +23,6 @@ To find out whether this works, a chaos harness breaks the pipeline on purpose a
 | Time to detect | median 104 s, with the short benchmark schedule |
 | Detection to diagnosis | median 39 s |
 | Detection to tested fix | median 50 s |
-| LLM cost per incident | median $0.0059 |
 
 | Approach | Root cause correct |
 |---|---|
