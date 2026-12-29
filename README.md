@@ -48,8 +48,8 @@ winget install ezwinports.make
 ```
 
 ```
-git clone https://github.com/meetkothari-08/Seal-healing-Pipeline.git
-cd Seal-healing-Pipeline
+git clone https://github.com/meetkothari-08/self-healing-pipeline.git
+cd self-healing-pipeline
 make setup          # installs dependencies, creates .env with random passwords
 ```
 
