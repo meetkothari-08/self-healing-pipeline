@@ -4,9 +4,8 @@ import os
 from datetime import datetime, timedelta
 
 import yaml
-from airflow.operators.bash import BashOperator
-
 from airflow import DAG
+from airflow.operators.bash import BashOperator
 
 with open("/app/config/settings.yaml") as file:
     settings = yaml.safe_load(file)

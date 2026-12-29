@@ -41,6 +41,9 @@ src = ["src", "dashboard", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+known-third-party = ["airflow"]   # the package, not our airflow/ folder
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]

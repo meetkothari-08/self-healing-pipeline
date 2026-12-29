@@ -59,6 +59,7 @@ class ChaosRunner:
             "where campaign_id = %s",
             (status, self._total_cost(), campaign.campaign_id),
         )
+        self.clean_up()
 
     def ensure_campaign(self) -> None:
         """Register the campaign, undo any interrupted trial and load the clean baseline."""
@@ -117,13 +118,17 @@ class ChaosRunner:
             self._revert(trial_id, status)
         return trial_id
 
+    def clean_up(self) -> None:
+        """Remove the last trial's bad events. dbt would fail on some of them for days."""
+        with connect(self._env) as conn, pipeline_lock(conn):
+            restore_baseline(conn)
+
     def _prepare(self, rng: random.Random) -> None:
         """Clean code, clean data, and every check passing."""
         reset_workspace(self._env.pipeline_workspace, self._clean_commit)
         commit_harmless_change(self._env.pipeline_workspace, rng)
         for attempt in range(3):
-            with connect(self._env) as conn, pipeline_lock(conn):
-                restore_baseline(conn)
+            self.clean_up()
             build = dbt_build(self._env, self._config, "manual", full_refresh=True)
             opened = quality_checks(self._env, self._config, "manual")
             if build.ok and not opened:

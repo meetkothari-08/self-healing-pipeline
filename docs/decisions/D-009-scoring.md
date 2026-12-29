@@ -18,4 +18,4 @@
 - One fault at a time, from six types that were known when the prompt was written. Real failures are messier, so these results are an upper bound.
 - "Action correct" mostly follows from the diagnosis, because a rule picks the action.
 - The rule-based baseline was written by someone who knows the faults, so it is a strong opponent.
-- In the 10-trial dry run the rules found all nine causes. If that holds in the full campaign, the benchmark can't show that the agent diagnoses better than rules, only that it also delivers fixes. Showing more would need harder faults, such as two at once or ones the rules don't know.
+- In the 100-trial campaign the rules found 79 of 84 causes and the agent 84. That gap is too small to be sure of. The clearer difference is that the agent also delivers tested fixes. Showing more would need harder faults, such as two at once or ones the rules don't know.
