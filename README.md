@@ -4,6 +4,10 @@ Data pipelines break all the time: a source renames a field, a deploy goes wrong
 
 To find out whether this works, a chaos harness breaks the pipeline on purpose and scores every diagnosis against the known answer.
 
+![The dashboard: live pipeline health, one agent run from diagnosis to tested fix, and the benchmark results](docs/images/dashboard.gif)
+
+**See a fix the agent wrote:** [pull request #1](https://github.com/meetkothari-08/self-healing-pipeline/pull/1) has its diagnosis, evidence and sandbox results for the run shown above, taken from the benchmark.
+
 ![Architecture](docs/images/architecture.svg)
 
 ## Results
