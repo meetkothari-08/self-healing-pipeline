@@ -129,11 +129,11 @@ def proposal(path, old, new):
 
 
 def test_good_patch_becomes_a_diff_and_leaves_the_workspace_alone(workspace):
-    fix = proposal(STAGING, "payload->>'user' as", "coalesce(payload->>'user', '') as")
+    fix = proposal(STAGING, "payload->>'title' as", "coalesce(payload->>'title', '') as")
     with patched_worktree(workspace, fix) as (tree, diff):
         assert "coalesce" in (tree / STAGING).read_text()
-        assert "+    coalesce(payload->>'user', '') as user_name," in diff
-    assert "coalesce(payload->>'user'" not in (workspace / STAGING).read_text()
+        assert "+    coalesce(payload->>'title', '') as title," in diff
+    assert "coalesce(payload->>'title'" not in (workspace / STAGING).read_text()
     assert len(git(workspace, "worktree", "list").splitlines()) == 1
 
 

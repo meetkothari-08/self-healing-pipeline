@@ -1,11 +1,7 @@
 --- a/dbt/models/staging/stg_recentchange.sql
 +++ b/dbt/models/staging/stg_recentchange.sql
-@@ -8,7 +8,7 @@
-     to_timestamp((payload->>'timestamp')::bigint) as event_ts,
-     payload->>'wiki' as wiki,
+@@ -10,3 +10,3 @@
      payload->>'type' as type,
 -    (payload->>'namespace')::int as namespace,
 +    (payload->>'namespace')::boolean as namespace,
      payload->>'title' as title,
-     payload->>'user' as user_name,
-     (payload->>'bot')::boolean as is_bot,
