@@ -10,7 +10,7 @@ select
     payload->>'type' as type,
     (payload->>'namespace')::int as namespace,
     payload->>'title' as title,
-    payload->>'user' as user_name,
+    coalesce(payload->>'user', payload->>'username') as user_name,
     (payload->>'bot')::boolean as is_bot,
     coalesce((payload->>'minor')::boolean, false) as is_minor,
     (payload->'length'->>'old')::bigint as len_old,
